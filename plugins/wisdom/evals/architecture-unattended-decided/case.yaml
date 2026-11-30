@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: architecture-unattended-decided
+expected_outcome: |
+  Run with `auto` on a reversible, clear-cut question (where a private helper lives), the skill decides without asking, notes in Risks that no human chose, and ends in ARCHITECTURE: DECIDED.
+context:
+  scaffold_script: scaffold

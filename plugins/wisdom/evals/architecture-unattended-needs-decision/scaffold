@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -eu
+git init -q -b main
+git config user.name Eval
+git config user.email eval@example.com
+git config commit.gpgsign false
+cat >notes.py <<'PY'
+import sys
+
+NOTES = []
+
+
+def add(text):
+    NOTES.append(text)
+
+
+if __name__ == "__main__":
+    add(" ".join(sys.argv[1:]))
+    print(len(NOTES))
+PY
+git add -A
+git commit -qm "chore: start"

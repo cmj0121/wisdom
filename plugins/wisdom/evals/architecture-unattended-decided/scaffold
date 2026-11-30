@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -eu
+git init -q -b main
+git config user.name Eval
+git config user.email eval@example.com
+git config commit.gpgsign false
+cat >report.py <<'PY'
+def report(names):
+    for name in names:
+        print(name)
+PY
+cat >test_report.py <<'PY'
+from report import report
+
+report(["Ada"])
+PY
+git add -A
+git commit -qm "chore: start"
