@@ -23,11 +23,27 @@ full specification or the ordered units (those are `wisdom:plan`'s).
    to change later.
 4. **Recommend one** and say why in two sentences. When the choice is hard to reverse
    (public API, data model, dependency, file format) or the options are close, ask the user
-   to choose before recording it.
+   to choose with AskUserQuestion before recording it; once answered, the run ends `DECIDED`.
+   Asked in prose instead, end that turn in `ARCHITECTURE: NEEDS_DECISION <question>`.
+   Unattended, follow **Unattended** below instead.
 5. **Record** the decision (below). When the plan files exist, add `Question | Chosen | Why`
    to `PLAN.md` Decisions, its Interface and Left out under the matching `D<n>` in
    `PLAN_DETAILS.md`, and correct the `Files` of the units it changes. Write the Interface
-   verbatim: `code` builds against it without reopening the files it describes.
+   verbatim: `code` builds against it without reopening the files it describes. On
+   `NEEDS_DECISION`, put only the options table and the recommendation under the matching
+   `D<n>`, marked open: no Decisions row, no Interface, no `Files` edits.
+
+## Unattended
+
+Only when the caller passes `auto` or its prompt says the run is unattended — do not try to
+detect headless, auto mode or a background subagent. `wisdom:smith` never passes `auto`.
+Otherwise the run is interactive.
+
+- **Reversible or clear-cut:** decide on the recommendation, record it as usual, and add to
+  **Risks** that it was chosen without a human. End `DECIDED`.
+- **Hard to reverse or close:** do not guess. Output the options table and the
+  recommendation, and stop with the question for a human. End `NEEDS_DECISION`.
+- Never call AskUserQuestion and never wait for an answer.
 
 ## Criteria
 
@@ -70,6 +86,13 @@ Weigh only the ones the question turns on — this is not a checklist.
 **Interface:** <signatures, routes, schema or format, when the decision defines one>
 **Risks:** <a hand-rolled piece kept or flagged, and why — omit when none>
 **Left out:** <what was not decided, and why>
+```
+
+Every run ends in one of these lines, in a code fence:
+
+```text
+ARCHITECTURE: DECIDED <one-line decision>
+ARCHITECTURE: NEEDS_DECISION <the question for a human>
 ```
 
 A picture helps: hand the structure to `wisdom:diagram`. A spec is needed: hand the

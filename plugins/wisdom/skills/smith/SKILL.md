@@ -52,7 +52,8 @@ Run every `architecture` unit here, never in Build, and mark it `done` in `PLAN.
 `wisdom:architecture` also when the plan adds a public interface (API, route, CLI flag, schema, file
 format) or a dependency, and `wisdom:spec` when the builder would otherwise have to guess. A unit
 that changes a visual interface gets `frontend-design:frontend-design` if installed — say so when
-not. With no `architecture` unit and an unchanged interface, skip this step.
+not. Never pass `wisdom:architecture` `auto`; `architecture: NEEDS_DECISION` → bring the question
+to the user. With no `architecture` unit and an unchanged interface, skip this step.
 
 ## 3. Build
 

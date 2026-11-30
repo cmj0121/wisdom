@@ -51,6 +51,11 @@ v3 從零重寫，圍繞三條規則。
 | `review`       | 審查一份 diff 的正確性與品質                                     | `review it`    |
 | `docs`         | 撰寫或更新面向使用者的文件                                       | `document it`  |
 
+`architecture` 遇到難以逆轉或選項接近的選擇時會先問你。以無人值守方式執行——傳入 `auto`，或說明
+這次是無人值守——它就不會發問：可逆或明確的選擇直接決定，並在 Risks 註明未經人工決定；難以逆轉的
+選擇則列出選項與問題後停下。每次執行都以 `ARCHITECTURE: DECIDED <決策>` 或
+`ARCHITECTURE: NEEDS_DECISION <問題>` 結尾；`smith` 會把 `NEEDS_DECISION` 帶回給你。
+
 ### 交付
 
 | Skill       | 目的                                                 | Magic word      |
