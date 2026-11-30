@@ -108,7 +108,7 @@ expect validate "smith route 'review: SKIP': review states no such token" "a tok
 echo '- `nope: PASS` -> stop.' >>"$TMP_DIR/repo/$SMITH"
 expect validate "smith route 'nope: PASS': no skill 'nope'" "a route naming no skill is caught"
 
-sed -i.bak -E 's/`[a-z]+: ([A-Z]+)`/\1/g' "$TMP_DIR/repo/$SMITH"
+sed -i.bak -E 's/`[a-z0-9-]+: ([A-Z][A-Z_]*)`/\1/g' "$TMP_DIR/repo/$SMITH"
 expect validate "smith states no routes" "a smith with no parsed routes is caught"
 
 echo '- `afk: ASK`, `history: ABORTED`, `commit: FAILED`, `code: BLOCKED`, `docs: SKIP` -> go on.' >>"$TMP_DIR/repo/$SMITH"
