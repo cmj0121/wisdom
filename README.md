@@ -55,6 +55,12 @@ other skills in turn. Every skill also works on its own.
 | `review`       | Review a diff for correctness and quality                                  | `review it`    |
 | `docs`         | Write or update user-facing documentation                                  | `document it`  |
 
+`architecture` asks you before a hard-to-reverse or close choice. Run it unattended — pass
+`auto`, or say the run is unattended — and it never asks: a reversible or clear-cut choice is
+decided and flagged under Risks as chosen without a human, while a hard one stops with the
+options and the question. Every run ends in `ARCHITECTURE: DECIDED <decision>` or
+`ARCHITECTURE: NEEDS_DECISION <question>`; `smith` brings a `NEEDS_DECISION` to you.
+
 ### Ship
 
 | Skill       | Purpose                                                           | Magic word      |

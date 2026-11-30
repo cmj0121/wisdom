@@ -39,9 +39,9 @@ scripts/                            # the checks
   need goes to `references/`, linked where the condition is stated.
 - **Machine-readable result:** a skill another skill routes on ends in one fixed line, in a
   code fence (`VERDICT:`, `RESULT:`, `SECURITY:`, `AUDIT:`, `OPS:`, `HISTORY:`, `CODE:`,
-  `COMMIT:`, `DOCS:`; a hook reads `AFK:` the same way), always emitted, so its absence means
-  the skill did not run. A `smith` route, written `<skill>: <TOKEN>`, must name a token that
-  skill's line states; `validate` fails otherwise.
+  `COMMIT:`, `DOCS:`, `ARCHITECTURE:`; a hook reads `AFK:` the same way), always emitted, so
+  its absence means the skill did not run. A `smith` route, written `<skill>: <TOKEN>`, must
+  name a token that skill's line states; `validate` fails otherwise.
 - **README:** add the skill to the `## Skills` tables of both READMEs, magic words included.
 
 ## Checks
