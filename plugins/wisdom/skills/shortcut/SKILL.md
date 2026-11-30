@@ -25,10 +25,11 @@ first:
 
 ## Dispatch
 
-1. Match the words as the hook does: Grep `def dispatch` with 20 lines of context in
-   [`shortcut-prompt.py`](../../hooks/shortcut-prompt.py), the one statement of that rule.
-2. Invoke the matched skill with the rest of the prompt as its arguments, and say in one
-   line which word triggered it.
+1. Match the words as the hook does: Grep `^# A fence` with 45 lines after it in
+   [`shortcut-prompt.py`](../../hooks/shortcut-prompt.py), the one statement of that rule —
+   the mention skips in `invoked` and the choice in `dispatch`.
+2. If the user is invoking the matched skill, not just mentioning it, invoke it with the rest
+   of the prompt as its arguments, and say in one line which word triggered it.
 3. No match: do nothing and say nothing.
 
 ## Listing
