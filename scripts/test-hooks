@@ -44,8 +44,9 @@ CONFIG = "---\nrespond_in: zh-TW # reply language\nkeep_terms_in: en\n---\n"
 
 def dispatched(word, skill):
     return (
-        f"The prompt contains the magic word `{word}`. Run the `{skill}` skill now with the "
-        "rest of the prompt as its arguments, and say in one line which word triggered it."
+        f"The prompt contains the magic word `{word}`. If the user is invoking `{skill}` (not "
+        "just mentioning it), run it now with the rest of the prompt as its arguments and say "
+        "in one line which word triggered it; otherwise ignore this."
     )
 
 
@@ -112,6 +113,29 @@ expect(
     wrapped("UserPromptSubmit", dispatched("smith", "wisdom:smith")), home,
 )
 expect("a word inside a word is silent", PROMPT, prompt("Blacksmiths"), "", home)
+SMITH = wrapped("UserPromptSubmit", dispatched("smith", "wisdom:smith"))
+for text in (
+    "Hi, Smith, read the whole repo and ...",
+    "Ok, Smith, iterate 5 times again, ...",
+    "`smith` is great. Smith, do X",
+    "Ok, Smith, read the smith notes",
+    'a lone " quote. Smith, do X',
+    "Smith, do X\n```\nsmith\n",
+):
+    expect(f"{text!r} dispatches", PROMPT, prompt(text), SMITH, home)
+for text in (
+    "Ok, file the issue to cmj0121/wisdom that expected the smith may clean/compact context",
+    "`smith`",
+    '"smith"',
+    "“smith”",
+    "「smith」",
+    "see wisdom:smith",
+    "here:\n```\nsmith\n```\ndone",
+    "notes\n```\nsmith\n",
+    "smith/notes",
+    "an smith, a smith",
+):
+    expect(f"{text!r} is silent", PROMPT, prompt(text), "", home)
 expect("a slash prompt gives nothing", PROMPT, prompt("/wisdom:smith smith"), "", home)
 for prefix in NOT_USER:
     expect(f"{prefix} does not dispatch", PROMPT, prompt(f"{prefix} smith"), "", home)

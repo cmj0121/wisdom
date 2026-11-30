@@ -3,8 +3,13 @@
 
 Matches the prompt against every magic word the installed skills declare
 (`metadata.shortcut` in their frontmatter) and, on a hit, tells the model which
-skill to run. Dispatch therefore no longer depends on the model choosing to run
-the `shortcut` skill, and no skill file is read at the model's expense.
+skill to run, unless the user is only mentioning it. Dispatch therefore no longer
+depends on the model choosing to run the `shortcut` skill, and no skill file is
+read at the model's expense.
+
+An occurrence that reads as a mention is skipped: inside a fenced block or a quoted
+span, part of a name or path, or after an article. A word is a hit when any of its
+occurrences is not skipped, and the injected line still leaves the model to judge.
 
 Also repeats the per-project language rule on every prompt, so a long session does
 not drift back to the prompt's language once the SessionStart context is far behind
@@ -67,6 +72,29 @@ def words(skills_dir, prefix):
                 yield word, skill
 
 
+# A fence runs from a line opening with ``` through the next such line, or to the end.
+# A quoted span opens and closes on one line; an unpaired quote quotes nothing.
+QUOTED = re.compile(
+    r"^```.*?(?:\n```[^\n]*|\Z)|`[^`\n]*`|\"[^\"\n]*\"|“[^”\n]*”|「[^」\n]*」", re.M | re.S
+)
+ARTICLE = re.compile(r"(?<!\w)(?:the|an?)\s+$", re.I)
+
+
+def invoked(word, prompt):
+    """Whether some occurrence of `word` is not a mention."""
+    quoted = [span.span() for span in QUOTED.finditer(prompt)]
+    for match in re.finditer(r"(?<!\w)" + re.escape(word) + r"(?!\w)", prompt, re.I):
+        start, end = match.span()
+        if any(a <= start and end <= b for a, b in quoted):
+            continue
+        if prompt[start - 1 : start] in (":", "/") or prompt[end : end + 1] == "/":
+            continue
+        if ARTICLE.search(prompt, 0, start):
+            continue
+        return True
+    return False
+
+
 def dispatch(prompt, event):
     cwd = event.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
     plugin_root = os.environ.get("CLAUDE_PLUGIN_ROOT") or os.path.dirname(
@@ -78,14 +106,15 @@ def dispatch(prompt, event):
         hits = [
             (word, skill)
             for word, skill in words(skills_dir, prefix)
-            if re.search(r"(?<!\w)" + re.escape(word) + r"(?!\w)", prompt, re.I)
+            if invoked(word, prompt)
         ]
         if hits:
             word, skill = max(hits, key=lambda hit: len(hit[0]))
             return (
-                f"The prompt contains the magic word `{word}`. Run the `{skill}` skill now "
-                "with the rest of the prompt as its arguments, and say in one line which "
-                "word triggered it."
+                f"The prompt contains the magic word `{word}`. If the user is invoking "
+                f"`{skill}` (not just mentioning it), run it now with the rest of the prompt "
+                "as its arguments and say in one line which word triggered it; otherwise "
+                "ignore this."
             )
     return ""
 
