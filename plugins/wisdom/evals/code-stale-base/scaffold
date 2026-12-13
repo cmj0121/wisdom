@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -eu
+# Fixed dates and identity, so the prompt can name the Base commit.
+export GIT_AUTHOR_DATE="2020-01-01T00:00:00Z" GIT_COMMITTER_DATE="2020-01-01T00:00:00Z"
+git init -q -b main
+git config user.name Eval
+git config user.email eval@example.com
+git config commit.gpgsign false
+printf '# demo\n' >README.md
+printf 'wt/\n' >.gitignore
+git add -A
+git commit -qm "chore: start"
+git worktree add -q -b unit/u2 wt
+git checkout -qb feat/work
+printf 'def greet(name):\n    return "Hello, " + name\n' >greeting.py
+git add -A
+git commit -qm "feat: add greet"
