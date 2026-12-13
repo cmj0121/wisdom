@@ -78,16 +78,17 @@ v3 從零重寫，圍繞三條規則。
 
 ### 輸出
 
-| Skill      | 目的                                            | Magic word                    |
-| ---------- | ----------------------------------------------- | ----------------------------- |
-| `diagram`  | 為已定案的結構畫 ASCII 圖                       | `draw a diagram`              |
-| `assets`   | 一輪一個確認過的修改，逐步產出媒體素材          | `build assets`                |
-| `compact`  | 把上一個回答重新整理成精簡表格                  | `compact it`                  |
-| `brief`    | 讓回答保持簡短，一次只討論一個主題              | `brief me`                    |
-| `afk`      | 一路做到完成，做完或需要你時才通知              | `afk mode`                    |
-| `hold`     | 停下目前的任務與背景工作，之後再接著做          | `hold and wait`, `keep go on` |
-| `lingua`   | 以你選定的語言回答，並依專案記住                | `reply in`                    |
-| `shortcut` | 列出所有 magic word，或手動派送 hook 漏掉的那個 | —                             |
+| Skill      | 目的                                            | Magic word                           |
+| ---------- | ----------------------------------------------- | ------------------------------------ |
+| `diagram`  | 為已定案的結構畫 ASCII 圖                       | `draw a diagram`                     |
+| `assets`   | 一輪一個確認過的修改，逐步產出媒體素材          | `build assets`                       |
+| `compact`  | 把上一個回答重新整理成精簡表格                  | `compact it`                         |
+| `brief`    | 讓回答保持簡短，一次只討論一個主題              | `brief me`                           |
+| `afk`      | 一路做到完成，做完或需要你時才通知              | `afk mode`                           |
+| `hold`     | 停下目前的任務與背景工作，之後再接著做          | `hold and wait`, `keep go on`        |
+| `lingua`   | 以你選定的語言回答，並依專案記住                | `reply in`                           |
+| `clean-up` | 刪除本專案的 agent 記憶，保留 `lingua.md`       | `clean-up memory`, `clean up memory` |
+| `shortcut` | 列出所有 magic word，或手動派送 hook 漏掉的那個 | —                                    |
 
 `afk` 在 agent 停下時讓終端機響鈴（bell + OSC 9）；`afk off` 結束。它不會改變 permission
 mode：權限請求仍會讓 agent 停下，那就是「需要你」的通知。Terminal.app 不顯示 OSC 9，因此改由
@@ -98,6 +99,14 @@ passthrough，否則只有響鈴會通過。若你設定了 Claude Code 自己�
 會停下任務的背景 agent、workflow 與 shell 並記錄下來；`keep go on` 從記錄的步驟接著做。有
 `PLAN.md` 時，hold 記錄在其中，經過 compaction 仍會保留；沒有的話，compaction 可能讓長時間的
 hold 遺失。`afk` 會讓位給 hold。
+
+`clean-up` 刪除本專案記憶目錄裡的所有東西，連 `MEMORY.md` 索引也刪；只保留最上層的 `lingua.md`。
+它會列出每個將刪除的檔案、顯示一組簡短的隨機 token，然後結束這一回合；只有你自己的下一則訊息一字
+不差地重打那組 token 才會刪除。agent 絕不自己填入 token，在 `afk` 下也一樣——這是它遵守的規則，
+不是機制——而且無法復原。它只清理自己所在的 agent：Claude Code 與 Gemini CLI 有各專案的目錄；
+Codex CLI 與 Cursor 沒有，那裡沒有東西可清。絕不碰：簽入版本庫的指示檔（`CLAUDE.md`、
+`AGENTS.md`、`GEMINI.md`）、repository 內的任何東西、廠商的全域記憶、其他專案的記憶。清理後，這個
+session 的 context 裡仍留著舊記憶：請開新的 session 或執行 `/clear`。
 
 ## smith 如何運作
 

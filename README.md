@@ -83,16 +83,17 @@ options and the question. Every run ends in `ARCHITECTURE: DECIDED <decision>` o
 
 ### Output
 
-| Skill      | Purpose                                                | Magic word                    |
-| ---------- | ------------------------------------------------------ | ----------------------------- |
-| `diagram`  | Draw an ASCII diagram of a decided structure           | `draw a diagram`              |
-| `assets`   | Build media assets one confirmed change per round      | `build assets`                |
-| `compact`  | Re-render the previous answer as a dense table         | `compact it`                  |
-| `brief`    | Keep answers short and discuss one topic at a time     | `brief me`                    |
-| `afk`      | Work to the end and ping you when done or needed       | `afk mode`                    |
-| `hold`     | Stop the task and its background work; resume it later | `hold and wait`, `keep go on` |
-| `lingua`   | Answer in your chosen language, remembered per project | `reply in`                    |
-| `shortcut` | List every magic word, or dispatch one the hook missed | —                             |
+| Skill      | Purpose                                                | Magic word                           |
+| ---------- | ------------------------------------------------------ | ------------------------------------ |
+| `diagram`  | Draw an ASCII diagram of a decided structure           | `draw a diagram`                     |
+| `assets`   | Build media assets one confirmed change per round      | `build assets`                       |
+| `compact`  | Re-render the previous answer as a dense table         | `compact it`                         |
+| `brief`    | Keep answers short and discuss one topic at a time     | `brief me`                           |
+| `afk`      | Work to the end and ping you when done or needed       | `afk mode`                           |
+| `hold`     | Stop the task and its background work; resume it later | `hold and wait`, `keep go on`        |
+| `lingua`   | Answer in your chosen language, remembered per project | `reply in`                           |
+| `clean-up` | Delete the project's agent memory, keeping `lingua.md` | `clean-up memory`, `clean up memory` |
+| `shortcut` | List every magic word, or dispatch one the hook missed | —                                    |
 
 `afk` rings the terminal (bell + OSC 9) when the agent stops; `afk off` ends it. It does not
 change the permission mode: a permission request still stops the agent, and is the
@@ -106,6 +107,16 @@ interrupts it. `hold and wait` stops the task's background agents, workflows and
 records them; `keep go on` resumes from the recorded step. With a `PLAN.md` the hold is
 recorded there and survives compaction; without one, a compaction can lose a long hold. `afk`
 yields to a hold.
+
+`clean-up` deletes everything in this project's memory directory, the `MEMORY.md` index too;
+only the top-level `lingua.md` is kept. It lists every file it would delete, shows a short
+random token and ends the turn; it deletes only when your own next message retypes that token
+exactly. The agent never supplies the token itself, not under `afk` — a rule it follows, not a
+mechanism — and there is no undo. It cleans only the agent it runs in: Claude Code and Gemini
+CLI have a per-project directory; Codex CLI and Cursor have none, so nothing to clean there.
+Never touched: checked-in instruction files (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`), anything
+inside the repository, a vendor's global memory, another project's memory. Afterwards the
+session still holds the old memory in context: start a new session or `/clear`.
 
 ## How smith runs
 
