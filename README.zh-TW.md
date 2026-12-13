@@ -185,6 +185,9 @@ hold 遺失。`afk` 會讓位給 hold。
 - `plan` 只寫一次兩個檔，之後每個 skill 都讀它們，不再重新探索專案：`PLAN.md` 是 `smith`
   讀的精簡視圖——工作單元、決策、verdict；`PLAN_DETAILS.md` 是 subagent 冷啟動所需——setup、
   baseline、每個單元的檔案與驗收條件、每個決策的介面。
+- 一個分支只承載一個概念，用一句話、以適用的最高層次命名：在較大的工作之下，只有一兩個 commit
+  的項目併入所屬概念的分支，零散的 fix 共用一個 `fix/<slug>` 分支，最多五個。`plan` 與
+  `architecture` 都守在這個範圍內；超過五個單元時，`smith` 會在 Checkpoint 1 提出拆分方式。
 - 每個單元的每一步都在 subagent 中執行；`smith` 只讀結果行，從不讀 diff。
 - 互相獨立的工作單元平行執行，每個 `code` 各自在獨立的 git worktree 中，只跑自己的測試；
   每個 batch merge 後才跑一次完整測試。`smith` 自己執行，只有失敗時才委派出去。

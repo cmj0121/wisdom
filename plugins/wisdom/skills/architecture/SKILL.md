@@ -68,6 +68,9 @@ Weigh only the ones the question turns on — this is not a checklist.
 - **Direction, not steps.** The decision states what it commits the project to and where it
   can grow. Settle one decision at a time; splitting work into ordered units stays with
   `wisdom:plan`.
+- **Inside the branch's concept.** When the plan files exist, decide within the concept
+  `PLAN.md`'s goal line names. What a decision needs beyond it goes under **Left out** for a
+  later branch, never into this plan's units.
 - **Flexible by seams, not layers.** Keep interfaces clean and add a seam only where change
   is already foreseen. No layer, option or plugin point for a need nobody raised; name what
   was deliberately left out.

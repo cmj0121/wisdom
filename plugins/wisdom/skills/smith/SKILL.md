@@ -31,9 +31,11 @@ it with the right input, read its result, decide what happens next.
 - **Language.** Checkpoints, the report, every progress line between steps and every question to
   the user are in `respond_in` (the `lingua` preference in context, else the user's language), held
   for the whole run, not only after a user prompt. Prompts to skills and subagents stay English.
-- **Keep the branch** as simple and linear as possible.
-- **Never tag, release or push** unless the user asks in this conversation; a release is
-  `wisdom:release`.
+- **One branch, one concept.** A branch delivers what one sentence names, at the highest level
+  that fits, and stays simple and linear. Within a larger effort, an item of one or two commits
+  joins its concept's branch, never its own; loose fixes share one `fix/<slug>` branch, a commit
+  each, at most five, none needing a design of its own.
+- **Never tag, release or push** unless the user asks in this conversation; a release is `wisdom:release`.
 
 ## 1. Plan
 
@@ -43,8 +45,9 @@ Run `wisdom:plan` on the idea. Then have a subagent run `wisdom:challenge` on th
 - `challenge: PAUSE` → revise the named items, then `SendMessage` that challenger to re-check once.
 - `challenge: RECONSIDER` → bring the finding to the user first.
 
-**Checkpoint 1:** show the goal, the units and the open risks, plus `Tests deferred`, recorded as a
-decision, when the plan is large enough for tests to wait. Wait for approval.
+**Checkpoint 1:** show the branch's concept in one sentence, the units and the open risks, plus
+`Tests deferred`, recorded as a decision, when the plan is large enough for tests to wait; past
+five units, propose a split. Wait for approval.
 
 ## 2. Architecture
 
@@ -88,8 +91,7 @@ Create the branch first: `git checkout -b feat/<three-word-slug>`. Order the uni
    resumed. Only `COMMIT: <hash>` marks the unit `done`.
    - `commit: FAILED` → `SendMessage` it the reason: fix, re-review if code changed, recommit.
 5. **Merge** each committed worktree branch into the feature branch, one at a time. A conflict goes
-   to a `wisdom:code` subagent, told the conflicted paths to fix and `git add`; then review and
-   commit again.
+   to a `wisdom:code` subagent, told the conflicted paths to fix and `git add`; review and commit again.
 6. **Test.** Once the batch is merged, Smith itself runs Setup's `Test` through Bash on the feature
    branch, with a timeout the suite fits, reading only
    `log=$(mktemp); ( set -e; <Test> ) >"$log" 2>&1; echo "exit $?"; tail -n 20 "$log"`. A one-unit
@@ -133,8 +135,7 @@ body says and passes its script the manifest. Take its `HISTORY:` line.
 - `history: UNCHANGED` → continue.
 - `history: ABORTED` → the branch did not move; show the reason at Checkpoint 2.
 
-Then run the suite as in step 3's Test, since step 4's commits are untested; a fix commits, then
-returns here.
+Then run the suite as in step 3's Test: step 4's commits are untested; a fix returns here.
 
 ## 6. Merge
 
@@ -146,12 +147,11 @@ On approval (a conflict goes as in step 3's Merge):
 
 ```bash
 git checkout main
-git merge --no-ff feat/<slug>   # message: what the branch delivers; Closes: <issue> if any
-git branch -d feat/<slug>
+git merge --no-ff <branch>   # message: what the branch delivers; Closes: <issue> if any
+git branch -d <branch>
 rm PLAN.md PLAN_DETAILS.md
 ```
 
 ## Report
 
-End with at most five lines: what merged, what was deferred, and one thing the next run should do
-differently, if any.
+End with at most five lines: what merged, what was deferred, and one thing to do differently.
