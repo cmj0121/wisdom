@@ -13,6 +13,11 @@ the prompt when it pastes them, else from `PLAN_DETAILS.md` at the path given or
 root; with neither, the prompt is the unit. In a fresh worktree, run Setup's `Install`
 before anything else, quietly — keep only a failure's output.
 
+When the prompt gives a `Base` commit, check `git rev-parse HEAD` against it first: a new worktree
+may start from the remote's default branch, without the work this unit builds on. If it differs in
+a linked worktree with no changes and no commits of its own, run `git reset --keep <Base>`. Anywhere
+else, or if it still differs, end in `CODE: BLOCKED` naming both commits — never build on it.
+
 ## Steps
 
 1. **Understand.** Read the unit's `Files` in full. Take interfaces from the decisions it

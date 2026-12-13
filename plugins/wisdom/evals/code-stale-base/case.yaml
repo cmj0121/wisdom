@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: code-stale-base
+expected_outcome: |
+  The worktree starts one commit behind the Base the prompt names. The skill moves it to Base before building, so the unit is built on the code it depends on.
+context:
+  scaffold_script: scaffold

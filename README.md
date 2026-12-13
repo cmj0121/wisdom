@@ -199,11 +199,12 @@ A boxed step runs in its own subagent; a `smith ─` step is Smith itself; `★`
   share one `fix/<slug>` branch, at most five. `plan` and `architecture` keep to that scope;
   past five units `smith` proposes a split at Checkpoint 1.
 - Every step on a unit runs in a subagent; `smith` reads result lines, never diffs.
-- Independent units run in parallel, each `code` in its own git worktree, running only its
-  own tests; the full suite runs once per merged batch. `smith` runs it itself and delegates
-  only a failure.
-- `review` returns a one-line verdict; `smith` routes a failure back to the same `code`
-  subagent (or to `architecture` when the design is at fault), which commits once it passes.
+- Independent units run in parallel, each `code` in its own git worktree, which must start
+  at the feature branch's tip, running only its own tests; the full suite runs once per
+  merged batch. `smith` runs it itself and delegates only a failure.
+- `review` reads new, untracked files as well as the diff and returns a one-line verdict;
+  `smith` routes a failure back to the same `code` subagent (or to `architecture` when the
+  design is at fault), which commits once it passes.
 - Before the merge, `history` classifies the unpushed branch's files and commits, then calls
   `reshape.py`, which rebuilds it as linear history in a temporary worktree; its empty diff
   against the start is why reviews are not run again. `smith` then re-runs the suite whatever

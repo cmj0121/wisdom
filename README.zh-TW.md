@@ -189,10 +189,11 @@ hold 遺失。`afk` 會讓位給 hold。
   的項目併入所屬概念的分支，零散的 fix 共用一個 `fix/<slug>` 分支，最多五個。`plan` 與
   `architecture` 都守在這個範圍內；超過五個單元時，`smith` 會在 Checkpoint 1 提出拆分方式。
 - 每個單元的每一步都在 subagent 中執行；`smith` 只讀結果行，從不讀 diff。
-- 互相獨立的工作單元平行執行，每個 `code` 各自在獨立的 git worktree 中，只跑自己的測試；
-  每個 batch merge 後才跑一次完整測試。`smith` 自己執行，只有失敗時才委派出去。
-- `review` 回傳一行 verdict；失敗時 `smith` 把它送回同一個 `code` subagent（設計有問題時則
-  送回 `architecture`），通過後由它 commit。
+- 互相獨立的工作單元平行執行，每個 `code` 各自在獨立的 git worktree 中，且必須從 feature
+  branch 的最新 commit 開始，只跑自己的測試；每個 batch merge 後才跑一次
+  完整測試。`smith` 自己執行，只有失敗時才委派出去。
+- `review` 除了 diff 也讀未追蹤的新檔，回傳一行 verdict；失敗時 `smith` 把它送回同一個
+  `code` subagent（設計有問題時則送回 `architecture`），通過後由它 commit。
 - merge 前，`history` 先分類尚未 push 分支的檔案與 commit，再呼叫 `reshape.py`，在暫時的
   worktree 中重建成線性歷史；與起點的 diff 為空，所以不必重跑 review。不論 `history` 結果為何，
   `smith` 接著都會重跑測試，因為檢查步驟產生的 commit 尚未測試過。

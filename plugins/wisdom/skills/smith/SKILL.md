@@ -64,14 +64,15 @@ Create the branch first: `git checkout -b feat/<three-word-slug>`. Order the uni
 `Depends on`: a batch holds every unit whose dependencies are merged or `done`. For each batch:
 
 1. **Code.** One subagent per unit, with `isolation: "worktree"` when the batch has several units.
-   Its prompt: Setup, the unit's section, the plan paths, "run `wisdom:code`", and "the full suite
-   runs after merge". Keep its agent ID, worktree path and branch: the same subagent fixes and
-   commits the unit. Tightly coupled units run one at a time, no worktree. With `Tests deferred`,
-   each prompt adds "tests deferred", and one final unit writes all the tests.
-   - `code: BLOCKED` → stop and bring its reason to the user.
+   Its prompt: Setup, the unit's section, the plan paths, `Base: <the feature branch's full SHA now>`,
+   "run `wisdom:code`", and "the full suite runs after merge". Keep its agent ID, worktree path and
+   branch: the same subagent fixes and commits the unit. Tightly coupled units run one at a time, no
+   worktree. With `Tests deferred`, each prompt adds "tests deferred", and one final unit writes all
+   the tests.
+   - `code: BLOCKED`, or a worktree whose `git rev-parse HEAD` is not `Base` → stop, tell the user why.
 2. **Review.** One subagent per unit, the batch in parallel, each running `wisdom:review` on its
-   unit's diff (in its worktree, if any) with the unit's `Acceptance` and the code report's `Tests`
-   line, so the tests are not run again; under `Tests deferred`, say the final unit covers them.
+   unit's diff (in its worktree, if any) with the unit's `Acceptance`, the code report's `Files` (a
+   diff omits new ones) and its `Tests` line, so no test is re-run; `Tests deferred`: the final unit's.
    Keep each reviewer's agent ID: a re-review goes to it by `SendMessage`, to check only the fix;
    one that cannot be resumed is replaced, with the whole diff.
 3. **Route the verdict**, and write it to the unit's `Verdict` in `PLAN.md`:
@@ -83,8 +84,7 @@ Create the branch first: `git checkout -b feat/<three-word-slug>`. Order the uni
    | `review: FAIL` | `SendMessage` the findings to the unit's code subagent, then re-review |
    | `review: SKIP` | the unit left no diff: stop and tell the user; it is not `done`        |
 
-   A finding that says the design is wrong: run `wisdom:architecture` inline, then `SendMessage` the
-   new Interface to the code subagent.
+   Design at fault: run `wisdom:architecture` inline, `SendMessage` the new Interface to the coder.
 
 4. **Commit.** `SendMessage` the code subagent to `git add` the `Files` its report names, then run
    `wisdom:commit` in its worktree; a new subagent does so there, told those files, if it cannot be

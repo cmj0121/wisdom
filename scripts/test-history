@@ -388,6 +388,34 @@ def shaped():
     rebuilt["test: second"] = rebuilt.pop("test: add tests")
     expect("author and date match the source", rebuilt, source)
 
+    # A project that indents its bodies and writes Ref/Closed: the folded fix keeps its reference,
+    # in the same block, and a reference both commits carry is written once.
+    repo = new_repo()
+    a = save(repo, "feat(ui): a\n\n    Why.\n\n    Ref: #1", {"code/a.py": "a1\n"})
+    b = save(repo, "feat(ui): b", {"code/b.py": "b1\n"})
+    f = save(repo, "fix(ui): a\n\n    Why.\n\n    Ref: #1\n    Closed: #2", {"code/a.py": "a2\n"})
+    path = manifest(repo, [(a, "purpose"), (b, "purpose"), (f, "fix", a)])
+    check("indented Ref/Closed footers", repo, lambda: invoke(repo, path), "SHAPED")
+    expect(
+        "an indented footer follows its fix",
+        git(repo, "log", "-1", "--format=%B", "--grep=^feat(ui): a"),
+        "feat(ui): a\n\n    Why.\n\n    Ref: #1\n    Closed: #2",
+    )
+
+    # Every other spelling GitHub acts on is kept; prose that opens with the same word is not.
+    repo = new_repo()
+    a = save(repo, "feat: a", {"code/a.py": "a1\n"})
+    b = save(repo, "feat: b", {"code/b.py": "b1\n"})
+    body = "fix: a\n\nCloses the gap between two reads.\n\nFixes #3\nResolves: #4"
+    f = save(repo, body, {"code/a.py": "a2\n"})
+    path = manifest(repo, [(a, "purpose"), (b, "purpose"), (f, "fix", a)])
+    check("Fixes/Resolves footers", repo, lambda: invoke(repo, path), "SHAPED")
+    expect(
+        "footers are kept and prose is not",
+        git(repo, "log", "-1", "--format=%B", "--grep=^feat: a"),
+        "feat: a\n\nFixes #3\nResolves: #4",
+    )
+
     # A git that warns on every call: stderr must not read as tracked changes or as a message.
     stub = os.path.join(work, "stub")
     os.mkdir(stub)

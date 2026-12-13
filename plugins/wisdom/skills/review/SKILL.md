@@ -12,9 +12,13 @@ Review a change and return findings with a verdict. Read-only: never edit files.
 
 ## Scope
 
-The caller's diff, else `git diff` plus `git diff --cached`, else `git diff main...HEAD`.
-Nothing to review: `VERDICT: SKIP`. Judge the change against its purpose — the unit's
-`Acceptance` in `PLAN_DETAILS.md`, or the prompt — not against work nobody asked for.
+The caller's diff, else `git diff` plus `git diff --cached`, else `git diff main...HEAD`. When
+the change is not committed yet, a diff leaves out its new files: list them from the repo root
+with `git ls-files --others --exclude-standard`, and read each one the change owns whole, as
+added code — not `PLAN.md`, `PLAN_DETAILS.md` or files unrelated to it. A file the caller names
+that neither the diff nor the list shows is a finding. No diff and no new file: `VERDICT: SKIP`.
+Judge the change against its purpose — the unit's `Acceptance` in `PLAN_DETAILS.md`, or the
+prompt — not against work nobody asked for.
 
 ## Checks
 

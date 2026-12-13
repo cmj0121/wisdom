@@ -12,7 +12,9 @@ import subprocess
 import sys
 import tempfile
 
-FOOTER = re.compile(r"^(Refs|Closes)[: ]")
+# Either spelling of a reference, indented or not: a project may indent its whole body. Without
+# the colon it must name a number, so prose that opens with "Closes the ..." is not a footer.
+FOOTER = re.compile(r"^\s*(Refs?|Close[sd]|Fixe[sd]|Resolve[sd])(:\s*\S|\s+\S*\d)")
 TRAILER = re.compile(r"^[\w-]+(:\s| #)")
 KINDS = {"bump", "docs", "purpose", "fix", "test"}
 NEW_DOCS = "docs: update documentation"
@@ -77,11 +79,15 @@ def take(wt, rev, paths):
 
 def with_footers(message, footers):
     lines = message.rstrip("\n").split("\n")
-    new = [f for f in dict.fromkeys(footers) if f not in lines]
+    seen, new = {line.strip() for line in lines}, []
+    for footer in footers:
+        if footer.strip() not in seen:
+            seen.add(footer.strip())
+            new.append(footer)
     if not new:
         return message
     last_block = message.rstrip("\n").split("\n\n")[-1].split("\n")
-    in_block = len(message.rstrip("\n").split("\n\n")) > 1 and all(TRAILER.match(l) for l in last_block)
+    in_block = len(message.rstrip("\n").split("\n\n")) > 1 and all(TRAILER.match(l.strip()) for l in last_block)
     return "\n".join(lines + ([] if in_block else [""]) + new) + "\n"
 
 
@@ -277,8 +283,9 @@ def verify(top, branch, start, mb, new):
     """Prove the rebuild equal, then move the branch. Returns the outcome and log."""
     if raw(top, "diff", "--quiet", start, new).returncode:
         raise Stop("ABORTED", "the rebuilt tree differs from start")
-    if set(footers_of(top, f"{mb}..{start}")) != set(footers_of(top, f"{mb}..{new}")):
-        raise Stop("ABORTED", "the Refs/Closes footers differ")
+    before, after = ({f.strip() for f in footers_of(top, f"{mb}..{tip}")} for tip in (start, new))
+    if before != after:
+        raise Stop("ABORTED", "the issue footers differ")
     if git(top, "log", "--format=%T", f"{mb}..{start}") == git(top, "log", "--format=%T", f"{mb}..{new}"):
         raise Stop("UNCHANGED", "already shaped")
     count = git(top, "rev-list", "--count", f"{mb}..{new}").strip()
