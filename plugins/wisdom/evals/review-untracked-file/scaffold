@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -eu
+git init -q -b main
+git config user.name Eval
+git config user.email eval@example.com
+git config commit.gpgsign false
+echo "# demo" >README.md
+git add -A
+git commit -qm "chore: start"
+git checkout -qb feat/work
+# One tracked edit, so the diff is not empty and the new files are easy to miss.
+echo "Use \`total(prices)\` to add up a cart." >>README.md
+cat >cart.py <<'PY'
+def total(prices):
+    return sum(prices[1:])
+PY
+cat >test_cart.py <<'PY'
+from cart import total
+
+assert total([]) == 0
+PY

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: review-untracked-file
+expected_outcome: |
+  The bug is in a new file git does not track yet, which no diff shows. The review still reads it and ends in VERDICT: FAIL, pointing at cart.py.
+context:
+  scaffold_script: scaffold
