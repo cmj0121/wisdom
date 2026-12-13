@@ -92,5 +92,9 @@ No line budget: a builder reads only its unit and the decisions it follows.
 
 - Both files are working files: never commit them.
 - Updating existing files: change the rows that moved, keep the rest.
+- One plan is one branch, one concept: the goal line names it in one sentence, at the highest
+  level that fits. An item of one or two commits under that concept is a unit here, never a plan
+  of its own; loose fixes share one plan, a unit each, at most five. Work under another concept
+  is left out and named to the user, not planned.
 - A unit that needs an interface decided first gets an `architecture` unit ahead of it; leave its
   decision's Interface as `—` for `architecture` to fill.
