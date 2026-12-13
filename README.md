@@ -194,6 +194,10 @@ A boxed step runs in its own subagent; a `smith ─` step is Smith itself; `★`
   the project: `PLAN.md`, the short view `smith` reads — units, decisions, verdicts — and
   `PLAN_DETAILS.md`, what a subagent needs to start cold — setup, baseline, each unit's
   files and acceptance, each decision's interface.
+- One branch carries one concept, named in a sentence at the highest level that fits: within
+  a larger effort an item of one or two commits joins its concept's branch, and loose fixes
+  share one `fix/<slug>` branch, at most five. `plan` and `architecture` keep to that scope;
+  past five units `smith` proposes a split at Checkpoint 1.
 - Every step on a unit runs in a subagent; `smith` reads result lines, never diffs.
 - Independent units run in parallel, each `code` in its own git worktree, running only its
   own tests; the full suite runs once per merged batch. `smith` runs it itself and delegates
