@@ -110,6 +110,30 @@ session 的 context 裡仍留著舊記憶：請開新的 session 或執行 `/cle
 
 ## smith 如何運作
 
+`smith` 會先判定工作大小。以下全部成立才算小任務：一個單元、一個 commit 就能完成；需求只有一種合理
+解讀；不屬於任何進行中分支的概念；不改公開介面、資料格式、依賴，也不改服務的執行或部署方式；不碰
+auth、secrets、crypto 與不受信任的輸入；`git revert` 就能還原。有疑慮就走完整流程；你要求走完整流程時也一律照辦。
+
+**小任務**略過計畫檔、`challenge`、`history` 與第一個 checkpoint：
+
+```text
+  smith ─ one line: goal, acceptance ──> branch from the remote's main ──> wisdom:code
+                                                                               │
+                                                                               ▼
+                                                              ┌────────────────────────────────┐
+                                                              │ wisdom:review · fresh subagent │
+                                                              └────────────────────────────────┘
+                                                                               │ PASS
+                                                                               ▼
+  ★ user approves merge <── remote CI runs the full suite <── push, open PR <── wisdom:commit
+```
+
+它會直接 push 該分支並開 PR，不另外詢問；也就是說，向 `smith` 交代一個小修正，就會把它發佈到 GitHub
+remote，但 merge 仍等你核准。沒有 GitHub remote、`gh` 無法使用或沒有 CI 時，改在本機跑完整測試。途中
+不再符合小任務條件的工作會轉入完整流程，不會反向轉回。
+
+**其他工作**走完整流程：
+
 有框的步驟在獨立的 subagent 中執行；`smith ─` 開頭的步驟由 Smith 自己執行；`★` 會停下來等你。
 
 ```text
@@ -208,7 +232,7 @@ session 的 context 裡仍留著舊記憶：請開新的 session 或執行 `/cle
   `smith` 接著都會重跑測試，因為檢查步驟產生的 commit 尚未測試過。
 - `smith` 會在兩個 checkpoint 停下：核准計畫、核准 merge；此外，需要你的回答或難以復原的選擇、
   有工作未經 review 或未經測試，或修復失敗兩輪時也會停下；完整流程見
-  [它的 skill](plugins/wisdom/skills/smith/SKILL.md)。除非你要求，它不會打 tag、發佈或 push。
+  [它的 skill](plugins/wisdom/skills/smith/SKILL.md)。除非你要求，它不會打 tag 或發佈，也只會 push 小任務的分支。
   batch 之間與 Checkpoint 2 時，它會印出一行可直接貼上的 `/compact ...`。
 
 ## Token 預算
