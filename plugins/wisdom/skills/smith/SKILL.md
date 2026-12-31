@@ -13,8 +13,8 @@ it with the right input, read its result, decide what happens next.
 
 ## Ground rules
 
-- **Two checkpoints.** Stop for the user to approve the plan, and the merge. Also stop when a skill
-  asks what only the user can answer, or a choice is hard to undo.
+- **Two checkpoints.** Stop for the user to approve the plan (not for small work), and the merge. Also
+  stop when a skill asks what only the user can answer, or a choice is hard to undo.
 - **The plan files are the memory.** `PLAN.md` is Smith's view; `PLAN_DETAILS.md` holds what a
   subagent needs. Neither is committed, so a worktree lacks both: paste Setup, the unit's section
   and its decisions into the prompt, with the main checkout's absolute path to both as a fallback.
@@ -36,6 +36,14 @@ it with the right input, read its result, decide what happens next.
   joins its concept's branch, never its own; loose fixes share one `fix/<slug>` branch, a commit
   each, at most five, none needing a design of its own.
 - **Never tag, release or push** unless the user asks in this conversation; a release is `wisdom:release`.
+  One exception: small work pushes its own branch and opens a PR.
+
+## 0. Size
+
+Work is **small** only when all of these hold: one unit in one commit, part of no open branch's concept;
+one reasonable reading; no change to a public interface, data format, dependency or how a service runs or
+deploys; nothing in auth, secrets, crypto or untrusted input; `git revert` undoes it. Its size does not matter.
+Small → [references/small.md](references/small.md) replaces steps 1–6. In doubt, or asked for the full flow → step 1.
 
 ## 1. Plan
 
@@ -109,14 +117,10 @@ Create the branch first: `git checkout -b feat/<three-word-slug>`. Order the uni
 
 ## 4. Check
 
-Run only the checks the change calls for, each in its own subagent, in parallel:
-
-- `wisdom:docs` — the change is user-visible.
-- `wisdom:secure` on the branch diff — it touches auth, input handling, secrets or crypto.
-- `wisdom:audit` — a manifest or lockfile changed.
-- `wisdom:ops` — it changes how a service runs or deploys.
-
-Then route each result:
+Run only the checks the change calls for, each in its own subagent, in parallel: `wisdom:docs` when it is
+user-visible; `wisdom:secure` on the branch diff when it touches auth, input handling, secrets or crypto;
+`wisdom:audit` when a manifest or lockfile changed; `wisdom:ops` when it changes how a service runs or
+deploys. Then route each result:
 
 - `docs: BLOCKED`, `secure: FINDINGS`, `audit: FINDINGS`, `ops: BLOCK` → a new code subagent on the
   feature branch, then review and commit as in step 3; after `docs: BLOCKED`, re-run `wisdom:docs`.
@@ -131,8 +135,7 @@ Then route each result:
 A subagent runs `wisdom:history` on the feature branch, base `main`: it classifies as that skill's
 body says and passes its script the manifest. Take its `HISTORY:` line.
 
-- `history: SHAPED` → reviews still hold; do not re-run them.
-- `history: UNCHANGED` → continue.
+- `history: SHAPED` or `history: UNCHANGED` → reviews still hold; do not re-run them.
 - `history: ABORTED` → the branch did not move; show the reason at Checkpoint 2.
 
 Then run the suite as in step 3's Test: step 4's commits are untested; a fix returns here.
@@ -148,10 +151,7 @@ On approval (a conflict goes as in step 3's Merge):
 ```bash
 git checkout main
 git merge --no-ff <branch>   # message: what the branch delivers; Closes: <issue> if any
-git branch -d <branch>
-rm PLAN.md PLAN_DETAILS.md
+git branch -d <branch>; rm PLAN.md PLAN_DETAILS.md
 ```
 
-## Report
-
-End with at most five lines: what merged, what was deferred, and one thing to do differently.
+**Report** in at most five lines: what merged, what was deferred, and one thing to do differently.
