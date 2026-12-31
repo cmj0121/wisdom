@@ -120,6 +120,33 @@ session still holds the old memory in context: start a new session or `/clear`.
 
 ## How smith runs
 
+`smith` sizes the work first. It is small only when it is one unit in one commit with one
+reasonable reading, belongs to no open branch's concept, changes no public interface, data format,
+dependency or how a service runs or deploys, stays out of auth, secrets, crypto and untrusted
+input, and `git revert` undoes it. In doubt it takes the full flow; ask for the full flow and you
+get it.
+
+**Small work** skips the plan files, `challenge`, `history` and the first checkpoint:
+
+```text
+  smith ─ one line: goal, acceptance ──> branch from the remote's main ──> wisdom:code
+                                                                               │
+                                                                               ▼
+                                                              ┌────────────────────────────────┐
+                                                              │ wisdom:review · fresh subagent │
+                                                              └────────────────────────────────┘
+                                                                               │ PASS
+                                                                               ▼
+  ★ user approves merge <── remote CI runs the full suite <── push, open PR <── wisdom:commit
+```
+
+It pushes that branch and opens the PR without asking, so naming a small fix to `smith` is enough
+to publish it to the GitHub remote; the merge still waits for you. Without a GitHub remote, a
+working `gh` or CI, the full suite runs locally instead. Work that stops being small moves to the
+full flow, never back.
+
+**Everything else** takes the full flow:
+
 A boxed step runs in its own subagent; a `smith ─` step is Smith itself; `★` waits for you.
 
 ```text
@@ -223,7 +250,7 @@ A boxed step runs in its own subagent; a `smith ─` step is Smith itself; `★`
 - `smith` stops at two checkpoints, to approve the plan and the merge, and also when it needs
   your answer or a hard-to-undo choice, when work is left unreviewed or untested, or after two
   failed fix rounds; [its skill](plugins/wisdom/skills/smith/SKILL.md) has the full routing. It
-  never tags, releases or pushes unless you ask. Between batches and at Checkpoint 2 it prints
+  never tags or releases unless you ask, and pushes only small work's branch. Between batches and at Checkpoint 2 it prints
   a ready `/compact ...` line to paste.
 
 ## Token budget
