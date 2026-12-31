@@ -10,8 +10,10 @@
 #   4. A '<plugin>:<skill>' reference to a plugin this marketplace ships
 #      resolves to one of its skills.
 #   5. Code fences in skills and READMEs are balanced.
-#   6. Every route smith writes as `<skill>: <TOKEN>` names a skill, and a token
-#      that skill's fenced fixed result line states.
+#   6. Every route smith writes, in its body or references, quotes a fixed result
+#      line literally, `<LABEL>: <TOKEN>`: some skill's fenced line states that
+#      label with that token. The `<skill>: <TOKEN>` form fails, because smith
+#      copies its routes into prompts and the skill never prints that line.
 #
 # An optional positional argument overrides the repo root, so the fixture
 # harness can point the validator at a mutated copy of the repo. --per-commit,
@@ -46,8 +48,8 @@ READMES = ("README.md", "README.zh-TW.md")
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
 TICK_RE = re.compile(r"`([^`]+)`")
 REF_RE = re.compile(r"`([a-z0-9-]+):([a-z0-9-]+)`")
-ROUTE_RE = re.compile(r"`([a-z0-9-]+): ([A-Z][A-Z_]*)`")
-FIXED_LINE_RE = re.compile(r"^\s*[A-Z]+: (.+)$")
+ROUTE_RE = re.compile(r"`([A-Za-z0-9-]+): ([A-Z][A-Z_]*)`")
+FIXED_LINE_RE = re.compile(r"^\s*([A-Z]+): (.+)$")
 TOKEN_RE = re.compile(r"[A-Z][A-Z_]*\b")
 
 
@@ -71,17 +73,17 @@ def unfenced(text):
     return None if inside else out
 
 
-def fixed_tokens(text):
-    """Tokens of the fixed result lines in a skill's code fences, so `AFK: ASK — ...` gives ASK."""
-    tokens, inside = set(), False
+def fixed_lines(text):
+    """(label, token) of the fixed result lines in a skill's code fences, so `AFK: ASK — ...` gives (AFK, ASK)."""
+    lines, inside = set(), False
     for line in text.splitlines():
         if FENCE_RE.match(line):
             inside = not inside
         elif inside and (m := FIXED_LINE_RE.match(line)):
-            for alternative in m.group(1).split(" — ")[0].split("|"):
+            for alternative in m.group(2).split(" — ")[0].split("|"):
                 if t := TOKEN_RE.match(alternative.strip()):
-                    tokens.add(t.group())
-    return tokens
+                    lines.add((m.group(1), t.group()))
+    return lines
 
 
 def shortcut_of(path):
@@ -178,16 +180,18 @@ for skill, path in skills.items():
 
 print("==> Checking smith's routes against the skills' fixed lines")
 if "smith" in skills:
-    routes = ROUTE_RE.findall("\n".join(unfenced(read(skills["smith"])) or []))
+    stated = set().union(*(fixed_lines(read(path)) for path in skills.values()))
+    refs = sorted(glob.glob(os.path.join(os.path.dirname(skills["smith"]), "references", "*.md")))
+    routes = [r for doc in [skills["smith"]] + refs for r in ROUTE_RE.findall("\n".join(unfenced(read(doc)) or []))]
     if not routes:
-        bad("smith states no routes in the `<skill>: <TOKEN>` form")
-    for skill, token in routes:
-        if skill not in skills:
-            bad(f"smith route '{skill}: {token}': no skill '{skill}'")
-        elif token in fixed_tokens(read(skills[skill])):
-            ok(f"smith route '{skill}: {token}'")
+        bad("smith states no routes in the `<LABEL>: <TOKEN>` form")
+    for label, token in routes:
+        if (label, token) in stated:
+            ok(f"smith route '{label}: {token}'")
+        elif label in skills:
+            bad(f"smith route '{label}: {token}' names the skill, not the result line it prints")
         else:
-            bad(f"smith route '{skill}: {token}': {skill} states no such token in a fixed line")
+            bad(f"smith route '{label}: {token}': no skill states it in a fixed line")
 
 print("")
 if error_count():

@@ -49,9 +49,9 @@ Small → [references/small.md](references/small.md) replaces steps 1–6. In do
 
 Run `wisdom:plan` on the idea. Then have a subagent run `wisdom:challenge` on the plan:
 
-- `challenge: GO` → note its top items as risks in `PLAN.md`.
-- `challenge: PAUSE` → revise the named items, then `SendMessage` that challenger to re-check once.
-- `challenge: RECONSIDER` → bring the finding to the user first.
+- `VERDICT: GO` → note its top items as risks in `PLAN.md`.
+- `VERDICT: PAUSE` → revise the named items, then `SendMessage` that challenger to re-check once.
+- `VERDICT: RECONSIDER` → bring the finding to the user first.
 
 **Checkpoint 1:** show the branch's concept in one sentence, the units and the open risks, plus
 `Tests deferred`, recorded as a decision, when the plan is large enough for tests to wait; past
@@ -63,7 +63,7 @@ Run every `architecture` unit here, never in Build, and mark it `done` in `PLAN.
 `wisdom:architecture` also when the plan adds a public interface (API, route, CLI flag, schema, file
 format) or a dependency, and `wisdom:spec` when the builder would otherwise have to guess. A unit
 that changes a visual interface gets `frontend-design:frontend-design` if installed — say so when
-not. Never pass `wisdom:architecture` `auto`; `architecture: NEEDS_DECISION` → bring the question
+not. Never pass `wisdom:architecture` `auto`; `ARCHITECTURE: NEEDS_DECISION` → bring the question
 to the user. With no `architecture` unit and an unchanged interface, skip this step.
 
 ## 3. Build
@@ -77,7 +77,7 @@ Create the branch first: `git checkout -b feat/<three-word-slug>`. Order the uni
    branch: the same subagent fixes and commits the unit. Tightly coupled units run one at a time, no
    worktree. With `Tests deferred`, each prompt adds "tests deferred", and one final unit writes all
    the tests.
-   - `code: BLOCKED`, or a worktree whose `git rev-parse HEAD` is not `Base` → stop, tell the user why.
+   - `CODE: BLOCKED`, or a worktree whose `git rev-parse HEAD` is not `Base` → stop, tell the user why.
 2. **Review.** One subagent per unit, the batch in parallel, each running `wisdom:review` on its
    unit's diff (in its worktree, if any) with the unit's `Acceptance`, the code report's `Files` (a
    diff omits new ones) and its `Tests` line, so no test is re-run; `Tests deferred`: the final unit's.
@@ -85,19 +85,19 @@ Create the branch first: `git checkout -b feat/<three-word-slug>`. Order the uni
    one that cannot be resumed is replaced, with the whole diff.
 3. **Route the verdict**, and write it to the unit's `Verdict` in `PLAN.md`:
 
-   | Verdict        | Next                                                                   |
-   | -------------- | ---------------------------------------------------------------------- |
-   | `review: PASS` | commit                                                                 |
-   | `review: WARN` | fix if the finding lines show it is cheap; else accept, note `WARN`    |
-   | `review: FAIL` | `SendMessage` the findings to the unit's code subagent, then re-review |
-   | `review: SKIP` | the unit left no diff: stop and tell the user; it is not `done`        |
+   | Verdict         | Next                                                                   |
+   | --------------- | ---------------------------------------------------------------------- |
+   | `VERDICT: PASS` | commit                                                                 |
+   | `VERDICT: WARN` | fix if the finding lines show it is cheap; else accept, note `WARN`    |
+   | `VERDICT: FAIL` | `SendMessage` the findings to the unit's code subagent, then re-review |
+   | `VERDICT: SKIP` | the unit left no diff: stop and tell the user; it is not `done`        |
 
    Design at fault: run `wisdom:architecture` inline, `SendMessage` the new Interface to the coder.
 
 4. **Commit.** `SendMessage` the code subagent to `git add` the `Files` its report names, then run
    `wisdom:commit` in its worktree; a new subagent does so there, told those files, if it cannot be
    resumed. Only `COMMIT: <hash>` marks the unit `done`.
-   - `commit: FAILED` → `SendMessage` it the reason: fix, re-review if code changed, recommit.
+   - `COMMIT: FAILED` → `SendMessage` it the reason: fix, re-review if code changed, recommit.
 5. **Merge** each committed worktree branch into the feature branch, one at a time. A conflict goes
    to a `wisdom:code` subagent, told the conflicted paths to fix and `git add`; review and commit again.
 6. **Test.** Once the batch is merged, Smith itself runs Setup's `Test` through Bash on the feature
@@ -110,9 +110,9 @@ Create the branch first: `git checkout -b feat/<three-word-slug>`. Order the uni
      `` At your next prompt: `/compact keep PLAN.md state and <goal>; drop unit reports and diffs` ``.
    - No `exit N` line, or a suite past Bash's foreground limit → it could not run: stop, tell the user.
    - Non-zero → a subagent runs `wisdom:test` to name the failures.
-   - `test: FAIL` → a new code subagent on the feature branch gets the failures and the `Files` of
+   - `RESULT: FAIL` → a new code subagent on the feature branch gets the failures and the `Files` of
      the units they touch; review, `git add` its report's `Files` and commit, run the suite again.
-   - `test: ERROR` → the suite could not run; `test: PASS` → the runs disagree. Nothing is proven:
+   - `RESULT: ERROR` → the suite could not run; `RESULT: PASS` → the runs disagree. Nothing is proven:
      stop and tell the user why.
 
 ## 4. Check
@@ -122,21 +122,21 @@ user-visible; `wisdom:secure` on the branch diff when it touches auth, input han
 `wisdom:audit` when a manifest or lockfile changed; `wisdom:ops` when it changes how a service runs or
 deploys. Then route each result:
 
-- `docs: BLOCKED`, `secure: FINDINGS`, `audit: FINDINGS`, `ops: BLOCK` → a new code subagent on the
-  feature branch, then review and commit as in step 3; after `docs: BLOCKED`, re-run `wisdom:docs`.
-- `docs: DONE` or `docs: SKIP`, no file changed → continue.
-- `docs: DONE`, files changed → `SendMessage` that docs subagent to `git add` the files its report
+- `DOCS: BLOCKED`, `SECURITY: FINDINGS`, `AUDIT: FINDINGS`, `OPS: BLOCK` → a new code subagent on the
+  feature branch, then review and commit as in step 3; after `DOCS: BLOCKED`, re-run `wisdom:docs`.
+- `DOCS: DONE` or `DOCS: SKIP`, no file changed → continue.
+- `DOCS: DONE`, files changed → `SendMessage` that docs subagent to `git add` the files its report
   names and run `wisdom:commit`; if it cannot be resumed, a new subagent commits them.
-  `commit: FAILED` with changes → a new code subagent, then commit again.
-- `audit: INCOMPLETE`, `ops: CONCERN` → report at the checkpoint, never silently accept.
+  `COMMIT: FAILED` with changes → a new code subagent, then commit again.
+- `AUDIT: INCOMPLETE`, `OPS: CONCERN` → report at the checkpoint, never silently accept.
 
 ## 5. Shape
 
 A subagent runs `wisdom:history` on the feature branch, base `main`: it classifies as that skill's
 body says and passes its script the manifest. Take its `HISTORY:` line.
 
-- `history: SHAPED` or `history: UNCHANGED` → reviews still hold; do not re-run them.
-- `history: ABORTED` → the branch did not move; show the reason at Checkpoint 2.
+- `HISTORY: SHAPED` or `HISTORY: UNCHANGED` → reviews still hold; do not re-run them.
+- `HISTORY: ABORTED` → the branch did not move; show the reason at Checkpoint 2.
 
 Then run the suite as in step 3's Test: step 4's commits are untested; a fix returns here.
 
