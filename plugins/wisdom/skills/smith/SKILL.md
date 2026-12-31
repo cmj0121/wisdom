@@ -24,9 +24,9 @@ it with the right input, read its result, decide what happens next.
   subagent through `Agent`. Ask each to return only its fixed result line, plus one line per finding
   or failure on `WARN` or `FAIL`, no prose summary; a code subagent adds its Report block and any
   worktree path and branch. Smith reads those lines, never a diff, and drops a merged unit's reports.
-- **No missing input is filled in.** A skill Smith routes on that returns no fixed result line is a
-  gap: retry it once, then stop and tell the user; a review still without one leaves its unit
-  unreviewed. Never write a silent skill's result yourself.
+- **No missing input is filled in.** A finished skill Smith routes on that returns no fixed result line
+  is a gap: retry it once, then stop and tell the user; a review still without one leaves its unit
+  unreviewed. Never write its result yourself. An agent waiting on its own background work is not done.
 - **Two failed rounds** on the same unit or the same suite: stop and bring it to the user.
 - **Language.** Checkpoints, the report, every progress line between steps and every question to
   the user are in `respond_in` (the `lingua` preference in context, else the user's language), held
@@ -102,18 +102,18 @@ Create the branch first: `git checkout -b feat/<three-word-slug>`. Order the uni
    to a `wisdom:code` subagent, told the conflicted paths to fix and `git add`; review and commit again.
 6. **Test.** Once the batch is merged, Smith itself runs Setup's `Test` through Bash on the feature
    branch, with a timeout the suite fits, reading only
-   `log=$(mktemp); ( set -e; <Test> ) >"$log" 2>&1; echo "exit $?"; tail -n 20 "$log"`. A one-unit
+   `log=$(mktemp); ( set -e; <Test> ) >"$log" 2>&1; rc=$?; tail -n 20 "$log"; echo "exit $rc"; (exit $rc)`. A one-unit
    batch built on the feature branch, whose `Tests` line is already a full-suite run, takes that
    instead.
    - Exit 0 → set `PLAN_DETAILS.md` Baseline to `PASS at <short SHA>` before the next batch; if one
      remains, print one line without stopping:
      `` At your next prompt: `/compact keep PLAN.md state and <goal>; drop unit reports and diffs` ``.
-   - No `exit N` line, or a suite past Bash's foreground limit → it could not run: stop, tell the user.
+   - Moved to the background → never poll; at its completion notice, read `exit N` in the output file
+     it names. Ended with no `exit N` line → it could not run: stop, tell the user.
    - Non-zero → a subagent runs `wisdom:test` to name the failures.
    - `RESULT: FAIL` → a new code subagent on the feature branch gets the failures and the `Files` of
      the units they touch; review, `git add` its report's `Files` and commit, run the suite again.
-   - `RESULT: ERROR` → the suite could not run; `RESULT: PASS` → the runs disagree. Nothing is proven:
-     stop and tell the user why.
+   - `RESULT: ERROR`, could not run, or `RESULT: PASS`, the runs disagree → stop, tell the user why.
 
 ## 4. Check
 
