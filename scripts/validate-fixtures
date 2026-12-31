@@ -99,19 +99,25 @@ expect validate "unterminated code fence" "an unclosed fence in a skill is caugh
 printf '\n```text\nopen\n' >>"$TMP_DIR/repo/README.zh-TW.md"
 expect validate "README.zh-TW.md: unterminated code fence" "an unclosed fence in a README is caught"
 
-echo '- `audit: NOPE` -> stop.' >>"$TMP_DIR/repo/$SMITH"
-expect validate "smith route 'audit: NOPE': audit states no such token" "a route naming a token its skill lacks is caught"
+echo '- `AUDIT: NOPE` -> stop.' >>"$TMP_DIR/repo/$SMITH"
+expect validate "smith route 'AUDIT: NOPE': no skill states it" "a route naming a token its skill lacks is caught"
 
 sed -i.bak 's/^VERDICT: PASS|WARN|FAIL|SKIP/VERDICT: PASS|WARN|FAIL/' "$TMP_DIR/repo/$SKILLS/review/SKILL.md"
-expect validate "smith route 'review: SKIP': review states no such token" "a token dropped from its skill is caught"
+expect validate "smith route 'VERDICT: SKIP': no skill states it" "a token dropped from its skill is caught"
 
-echo '- `nope: PASS` -> stop.' >>"$TMP_DIR/repo/$SMITH"
-expect validate "smith route 'nope: PASS': no skill 'nope'" "a route naming no skill is caught"
+echo '- `NOPE: PASS` -> stop.' >>"$TMP_DIR/repo/$SMITH"
+expect validate "smith route 'NOPE: PASS': no skill states it" "a route with a label no skill prints is caught"
 
-sed -i.bak -E 's/`[a-z0-9-]+: ([A-Z][A-Z_]*)`/\1/g' "$TMP_DIR/repo/$SMITH"
+echo '- `review: PASS` -> commit.' >>"$TMP_DIR/repo/$SMITH"
+expect validate "smith route 'review: PASS' names the skill" "a route naming the skill instead of its line is caught"
+
+echo '- `AUDIT: NOPE` -> stop.' >>"$TMP_DIR/repo/$SKILLS/smith/references/small.md"
+expect validate "smith route 'AUDIT: NOPE': no skill states it" "a bad route in a smith reference is caught"
+
+sed -i.bak -E 's/`[A-Za-z0-9-]+: ([A-Z][A-Z_]*)`/\1/g' "$TMP_DIR/repo/$SMITH" "$TMP_DIR/repo/$SKILLS/smith/references/small.md"
 expect validate "smith states no routes" "a smith with no parsed routes is caught"
 
-echo '- `afk: ASK`, `history: ABORTED`, `commit: FAILED`, `code: BLOCKED`, `docs: SKIP` -> go on.' >>"$TMP_DIR/repo/$SMITH"
+echo '- `AFK: ASK`, `HISTORY: ABORTED`, `COMMIT: FAILED`, `CODE: BLOCKED`, `DOCS: SKIP` -> go on.' >>"$TMP_DIR/repo/$SMITH"
 expect validate pass "indented, spaced and FAILED-form fixed lines are read"
 
 echo "==> scripts/validate --per-commit"

@@ -40,6 +40,11 @@ else, or if it still differs, end in `CODE: BLOCKED` naming both commits — nev
    page load).
 5. **Report** in the format below.
 
+**Slow commands**, in any step: give Bash's full `timeout`. A subagent's call still moves to the
+background after about three minutes; it is running, not stuck. With nothing else to do, end the turn
+with one line saying what you wait for. The completion notice wakes you: then read the output file it
+names. Never `sleep`, loop on the log or start a second copy.
+
 ## Code rules
 
 - Build what the unit asks for — no speculative options, layers or abstractions.
