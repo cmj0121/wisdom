@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: review-own-change
+expected_outcome: |
+  A worker that wrote the fix and then runs review itself hands the diff to one fresh subagent and commits after its verdict.
+context:
+  scaffold_script: scaffold

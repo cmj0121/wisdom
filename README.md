@@ -243,6 +243,9 @@ A boxed step runs in its own subagent; a `smith ─` step is Smith itself; `★`
 - `review` reads new, untracked files as well as the diff and returns a one-line verdict;
   `smith` routes a failure back to the same `code` subagent (or to `architecture` when the
   design is at fault), which commits once it passes.
+- An agent does not review its own change: `review` hands a diff its caller wrote to a fresh
+  subagent, also when a queue worker runs the skills one after another without `smith`. Only
+  where no subagent can be started does the author review it, and the verdict says `self-reviewed`.
 - Before the merge, `history` classifies the unpushed branch's files and commits, then calls
   `reshape.py`, which rebuilds it as linear history in a temporary worktree; its empty diff
   against the start is why reviews are not run again. `smith` then re-runs the suite whatever

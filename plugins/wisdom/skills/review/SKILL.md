@@ -10,6 +10,24 @@ metadata:
 
 Review a change and return findings with a verdict. Read-only: never edit files.
 
+## Who reviews
+
+Whoever wrote the change does not judge it. When you wrote or edited any part of the diff in this
+conversation, hand the review to a fresh subagent through `Agent`, however small the change and
+even when your caller told you to run this skill yourself:
+
+1. Its prompt: "run `wisdom:review`; you did not write this change", the checkout's absolute path,
+   the diff command, every changed or new file, the purpose and acceptance word for word, and the
+   test result. Leave out your reasoning and your own opinion of the change.
+2. Leave the files alone until it reports. If its report does not come back with the call, end your
+   turn: its completion notice resumes you. Never `sleep` or poll, and never commit meanwhile.
+3. Its findings and `VERDICT` line are this skill's output: repeat them unchanged, the verdict
+   last. Put a disagreement above that line, with evidence. After a fix, `SendMessage` the same
+   reviewer to check only the fix.
+
+No `Agent` tool: review it yourself and put `self-reviewed` in the verdict's reason. When you wrote
+none of it, review it here.
+
 ## Scope
 
 The caller's diff, else `git diff` plus `git diff --cached`, else `git diff main...HEAD`. When
